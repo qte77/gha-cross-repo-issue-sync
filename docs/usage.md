@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: qte77/gha-cross-repo-issue-sync@v1
+      - uses: qte77/gha-cross-repo-issue-sync@v0
         with:
           direction: pull
           tracker_repo: owner/project-tracker
@@ -59,7 +59,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: qte77/gha-cross-repo-issue-sync@v1
+      - uses: qte77/gha-cross-repo-issue-sync@v0
         with:
           direction: pull
           tracker_repo: owner/project-tracker
@@ -106,7 +106,7 @@ jobs:
     runs-on: ubuntu-latest
     if: github.actor != 'github-actions[bot]'
     steps:
-      - uses: qte77/gha-cross-repo-issue-sync@v1
+      - uses: qte77/gha-cross-repo-issue-sync@v0
         with:
           direction: push
           tracker_repo: ${{ github.repository }}
