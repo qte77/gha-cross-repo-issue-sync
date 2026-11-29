@@ -29,6 +29,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Fixed
 
+- README and `docs/usage.md` examples pin `@v0`, the floating tag at the latest release (v0.5.0). They pointed at
+  `@v1`, a tag on a March commit before v0.2.0 that no release ever moved, so new users got none of the later fixes
 - The floating `v<major>` tag moves only when the release tag is the highest `vMAJOR.Y.Z` tag, in both
   `tag-release` and `publish-release`. Re-publishing an older tag used to move it backward (since #96)
 
