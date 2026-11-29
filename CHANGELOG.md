@@ -27,6 +27,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - `.github/scripts/delete_branch_pr_tag.sh` and its tests: the old bump workflow was its only caller, and it
   deleted release tags on failure, which burns the version for good (qte77/.github#23).
 
+### Fixed
+
+- The floating `v<major>` tag moves only when the release tag is the highest `vMAJOR.Y.Z` tag, in both
+  `tag-release` and `publish-release`. Re-publishing an older tag used to move it backward (since #96)
+
 ### Security
 
 - Bump workflow passes `github.ref_name`, step outputs and workflow env values through `env:` and quotes them as shell variables instead of expanding `${{ }}` inside `run:`, closing the zizmor `template-injection` findings

@@ -42,6 +42,23 @@ setup() {
   done
 }
 
+@test "floating major tag moves only for the highest release tag, after the vX.Y.Z guard" {
+  for f in tag-release.yml publish-release.yml; do
+    wf="$REPO_ROOT/.github/workflows/$f"
+    guard=$(grep -nF '[[ "$TAG" =~ ^v[0-9]+' "$wf" | tail -1 | cut -d: -f1)
+    major=$(grep -nF 'MAJOR="${TAG%%.*}"' "$wf" | cut -d: -f1)
+    highest=$(grep -nF 'if [ "$TAG" != "$HIGHEST" ]; then' "$wf" | cut -d: -f1)
+    sha=$(grep -nF 'commits/$TAG' "$wf" | cut -d: -f1)
+    [ -n "$guard" ]
+    [ -n "$major" ]
+    [ -n "$highest" ]
+    [ -n "$sha" ]
+    [ "$guard" -lt "$major" ]
+    [ "$major" -lt "$highest" ]
+    [ "$highest" -lt "$sha" ]
+  done
+}
+
 @test "Integration dry-run workflow exists" {
   [ -f "$REPO_ROOT/.github/workflows/integration.yml" ]
 }

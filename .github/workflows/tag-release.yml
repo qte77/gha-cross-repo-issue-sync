@@ -13,8 +13,10 @@ on:
 permissions:
   contents: read
 
-# Serialize release runs (shared with publish-release.yml) so an older run can never
-# move v<major> backward. The reusables define no concurrency group of their own.
+# Serialize release runs (shared with publish-release.yml) so they never interleave. This only
+# orders runs: the move jobs skip any tag that is not the highest in its major. A
+# group keeps one pending run, and a newer arrival cancels it; re-run a cancelled one.
+# The reusables define no concurrency group of their own.
 concurrency:
   group: release-tags
   cancel-in-progress: false
@@ -53,6 +55,14 @@ jobs:
           set -euo pipefail
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::not a release tag: $TAG"; exit 1; }
           MAJOR="${TAG%%.*}"
+          # Move only for the highest vMAJOR.Y.Z tag, so re-publishing an older tag never
+          # moves v<major> backward.
+          HIGHEST=$(gh api --paginate "repos/$REPO/git/matching-refs/tags/$MAJOR." --jq '.[].ref' \
+            | sed 's#^refs/tags/##' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          if [ "$TAG" != "$HIGHEST" ]; then
+            echo "::notice::$TAG is not the highest $MAJOR release tag ($HIGHEST); $MAJOR not moved"
+            exit 0
+          fi
           SHA=$(gh api "repos/$REPO/commits/$TAG" --jq '.sha')
           gh api "repos/$REPO/git/refs/tags/$MAJOR" -X PATCH -f sha="$SHA" -F force=true 2>/dev/null \
             || gh api "repos/$REPO/git/refs" -f ref="refs/tags/$MAJOR" -f sha="$SHA"

@@ -60,6 +60,14 @@ jobs:
           set -euo pipefail
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::not a release tag: $TAG"; exit 1; }
           MAJOR="${TAG%%.*}"
+          # Move only for the highest vMAJOR.Y.Z tag, so re-publishing an older tag never
+          # moves v<major> backward.
+          HIGHEST=$(gh api --paginate "repos/$REPO/git/matching-refs/tags/$MAJOR." --jq '.[].ref' \
+            | sed 's#^refs/tags/##' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          if [ "$TAG" != "$HIGHEST" ]; then
+            echo "::notice::$TAG is not the highest $MAJOR release tag ($HIGHEST); $MAJOR not moved"
+            exit 0
+          fi
           # The commit the (annotated) release tag points at, not the dispatch ref's head.
           SHA=$(gh api "repos/$REPO/commits/$TAG" --jq '.sha')
           gh api "repos/$REPO/git/refs/tags/$MAJOR" -X PATCH -f sha="$SHA" -F force=true 2>/dev/null \
