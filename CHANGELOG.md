@@ -41,9 +41,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - Pin all `uses:` refs in `.github/workflows/*` to full-length commit SHAs (`actions/checkout`,
   `github/codeql-action/init`, `github/codeql-action/analyze`, `callowayproject/bump-my-version`),
   with the prior tag kept as a trailing comment
-- `.github/dependabot.yml`: group `github-actions` updates (`codeql-action`,
-  `actions-security-updates`, `actions-version-updates`) so related PRs land together and majors
-  stay separate
+- `.github/dependabot.yml`: group `github-actions` updates (`actions-security-updates`,
+  `actions-version-updates`) so related PRs land together; version updates come once a month, major
+  versions included
 
 ---
 
