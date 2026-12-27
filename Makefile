@@ -8,6 +8,7 @@ endif
 
 .SILENT:
 .ONESHELL:
+.SHELLFLAGS := -ec
 .PHONY: \
 	setup_dev \
 	test lint validate \
