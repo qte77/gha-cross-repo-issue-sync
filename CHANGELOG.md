@@ -31,8 +31,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 ### Fixed
 
 - `Makefile`: recipes run with `.SHELLFLAGS := -ec`. Under `.ONESHELL` make checked only a recipe's last command,
-  so in `setup_dev` a failed `npm install -g bats` went unnoticed and it still printed "Dev environment ready.";
-  now the first failing command stops the recipe (qte77/qte77#262)
+  so in `setup_dev` a failed `npm install -g bats` or `sudo apt-get install -y shellcheck` went unnoticed and it
+  still printed "Dev environment ready."; now the first failing command stops the recipe (qte77/qte77#262)
+- `make test` in quiet mode (the default) returns bats' exit code. It piped bats into `grep -v '^ok '` and
+  returned grep's status, so a failing test still gave rc 0 locally; CI runs bats directly and was not
+  affected (qte77/qte77#262)
 - README and `docs/usage.md` examples pin `@v0`, the floating tag at the latest release (v0.5.0). They pointed at
   `@v1`, a tag on a March commit before v0.2.0 that no release ever moved, so new users got none of the later fixes
 - The floating `v<major>` tag moves only when the release tag is the highest `vMAJOR.Y.Z` tag, in both

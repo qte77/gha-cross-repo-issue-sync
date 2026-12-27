@@ -18,11 +18,6 @@ endif
 
 # -- quiet mode (default: quiet; set VERBOSE=1 for full output) --
 VERBOSE ?= 0
-ifeq ($(VERBOSE),0)
-  BATS_FILTER := | grep -v '^ok '
-else
-  BATS_FILTER :=
-endif
 
 
 # MARK: SETUP
@@ -46,7 +41,15 @@ setup_dev:  ## Install dev dependencies (bats, shellcheck, actionlint)
 
 
 test:  ## Run all BATS tests (VERBOSE=1 for full output)
-	bats tests/unit/ $(BATS_FILTER)
+	if [ "$(VERBOSE)" != 0 ]; then bats tests/unit/; exit; fi
+	# Quiet: hide the `ok` lines but keep bats' exit code (/bin/sh has no pipefail).
+	out=$$(mktemp)
+	trap 'rm -f "$$out"' EXIT
+	trap 'exit 130' INT TERM  # dash skips the EXIT trap on a signal
+	rc=0
+	bats tests/unit/ > "$$out" || rc=$$?
+	grep -v '^ok ' "$$out" || true
+	exit $$rc
 
 lint:  ## Run shellcheck on scripts
 	shellcheck scripts/*.sh
