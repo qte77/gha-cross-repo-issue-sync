@@ -30,6 +30,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Fixed
 
+- `.claude/settings.json` names the plugin marketplace `qte77-claude-code-plugins`, the `name` in
+  qte77/claude-code-plugins' `marketplace.json`. The old name `qte77-claude-code-utils` no longer
+  resolves on a fresh machine, so `commit-helper` did not install
 - `Makefile`: recipes run with `.SHELLFLAGS := -ec`. Under `.ONESHELL` make checked only a recipe's last command,
   so in `setup_dev` a failed `npm install -g bats` or `sudo apt-get install -y shellcheck` went unnoticed and it
   still printed "Dev environment ready."; now the first failing command stops the recipe (qte77/qte77#262)
